@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+      - run: lake build
+      - name: Check zero sorry and zero custom axioms
+        run: |
+          ! grep -rnE '(^|[^a-zA-Z0-9_])(sorry|admit)([^a-zA-Z0-9_]|$)|^[[:space:]]*axiom[[:space:]]' Genus2AlbertDlog/ Genus2AlbertDlog.lean
+
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy sympy
+      - run: python3 scripts/verify_genus2_albert.py
